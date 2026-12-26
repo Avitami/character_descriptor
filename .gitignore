@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+character_descriptor/outputs/vision_cache/
+character_descriptor/outputs/cutouts/
+character_descriptor/outputs/characters/
+character_descriptor/outputs/*_master.json
