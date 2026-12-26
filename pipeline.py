@@ -1,23 +1,27 @@
-import json
-from pathlib import Path
-from typing import Callable
-from config import OUTPUTS_DIR, PipelineConfig
-from consolidator import consolidate_character_prompt
-from extractor import extract_traits_from_images, list_reference_images
+from typing import Callable, List, Optional
+
+from .config import OUTPUTS_DIR, PipelineConfig
+from .consolidator import consolidate_character_prompt
+from .extractor import extract_traits_from_images, list_reference_images
+
 
 def run_character_pipeline(
-    images_dir: Path,
-    vision_fn: Callable[[Path], dict],
-    cfg: PipelineConfig,
-) -> Path:
-    OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
-    paths = list_reference_images(images_dir)
-    records = extract_traits_from_images(paths, vision_fn)
-    master_payload = consolidate_character_prompt(records, cfg)
+    image_paths: Optional[List[str]] = None,
+    config: Optional[PipelineConfig] = None,
+    vision_engine=None,
+    on_progress: Optional[Callable[[str], None]] = None,
+) -> dict:
+    cfg = config or PipelineConfig(character_id="default")
+    paths = image_paths if image_paths is not None else list_reference_images(cfg.character_id)
 
-    out_path = OUTPUTS_DIR / f"{cfg.character_id}_master.json"
-    out_path.write_text(
-        json.dumps(master_payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    return out_path
+    if on_progress:
+        on_progress(f"Extrayendo rasgos de {len(paths)} referencia(s)...")
+
+    samples = extract_traits_from_images(paths, vision_engine=vision_engine)
+    result = consolidate_character_prompt(samples, cfg)
+    result["outputs_dir"] = str(OUTPUTS_DIR)
+
+    if on_progress:
+        on_progress("Consolidación completada.")
+
+    return result
