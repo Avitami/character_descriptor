@@ -1,0 +1,5 @@
+{
+  "style_name": "character_only_no_bg",
+  "isolation_prompt": "solo character, isolated subject, plain solid background, no background",
+  "negative_prompt": "background, scenery, landscape, environment, room, crowd, multiple characters, lowres, bad anatomy, extra limbs, blurry, watermark"
+}
